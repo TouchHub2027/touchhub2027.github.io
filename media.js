@@ -77,7 +77,7 @@ window.TOUCHHUB_MEDIA={
       "video": "assets/presentation/web/image35_3d283b44.mp4",
       "poster": "assets/presentation/posters/image35_3d283b44.jpg",
       "label": "DFM",
-      "alt": "palm press: DFM[11]"
+      "alt": "Palm press (Matrix to Juqiao): DFM"
     }
   ],
   "thumb": [
@@ -115,7 +115,7 @@ window.TOUCHHUB_MEDIA={
       "video": "assets/presentation/web/image42_5627e450.mp4",
       "poster": "assets/presentation/posters/image42_5627e450.jpg",
       "label": "DFM",
-      "alt": "thumb press: DFM[11]"
+      "alt": "Thumb border (Juqiao to Matrix): DFM"
     }
   ],
   "robot-budget": {

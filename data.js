@@ -8,6 +8,40 @@
 window.TOUCHHUB_DATA ={
   "benchmark": [
     {
+      "id": "acc_10mm",
+      "label": "10 mm accuracy",
+      "unit": "accuracy",
+      "direction": "higher",
+      "decimals": 3,
+      "sameSkinReference": 0.775,
+      "methods": [
+        { "id": "geometry", "name": "Geometric transport", "fullName": "Geometric transport (no learned weights)", "value": 0.743 },
+        { "id": "fact", "name": "FACT-style", "fullName": "FACT-style (per-finger pooling on full-hand taxels)", "value": 0.173 },
+        { "id": "opentac", "name": "OpenTac-style", "fullName": "OpenTac-style (area overlap)", "value": 0.620 },
+        { "id": "dfm", "name": "Transport + DFM", "fullName": "Transport + DFM (flow on s0)", "value": 0.074 },
+        { "id": "cyclegan", "name": "Transport + CycleGAN", "fullName": "Transport + CycleGAN (residual on s0)", "value": 0.215 },
+        { "id": "threshold", "name": "Transport + threshold", "fullName": "Transport + threshold (0.05 + linear gain)", "value": 0.679 },
+        { "id": "touchhub", "name": "TouchHub", "fullName": "TouchHub (Ours)", "value": 0.731 }
+      ]
+    },
+    {
+      "id": "acc_twofinger",
+      "label": "Two-finger accuracy",
+      "unit": "accuracy",
+      "direction": "higher",
+      "decimals": 3,
+      "sameSkinReference": 0.438,
+      "methods": [
+        { "id": "geometry", "name": "Geometric transport", "fullName": "Geometric transport (no learned weights)", "value": 0.388 },
+        { "id": "fact", "name": "FACT-style", "fullName": "FACT-style (per-finger pooling on full-hand taxels)", "value": 0.046 },
+        { "id": "opentac", "name": "OpenTac-style", "fullName": "OpenTac-style (area overlap)", "value": 0.288 },
+        { "id": "dfm", "name": "Transport + DFM", "fullName": "Transport + DFM (flow on s0)", "value": 0.122 },
+        { "id": "cyclegan", "name": "Transport + CycleGAN", "fullName": "Transport + CycleGAN (residual on s0)", "value": 0.096 },
+        { "id": "threshold", "name": "Transport + threshold", "fullName": "Transport + threshold (0.05 + linear gain)", "value": 0.282 },
+        { "id": "touchhub", "name": "TouchHub", "fullName": "TouchHub (Ours)", "value": 0.377 }
+      ]
+    },
+    {
       "id": "false_activation",
       "label": "False activation",
       "unit": "fraction",
@@ -1036,14 +1070,45 @@ window.TOUCHHUB_DATA ={
   ],
   "heldOutSkins": [
     {
-      "name": "Both Matrix skins",
+      "name": "Both Matrix knit skins excluded (human + Wuji 2)",
+      "geometryAcc10mm": 0.745,
+      "touchhubAcc10mm": 0.729,
       "geometryFalseActivation": 0.568,
-      "touchhubFalseActivation": 0.062
+      "touchhubFalseActivation": 0.062,
+      "geometryReadingError": 2.10,
+      "touchhubReadingError": 0.69
     },
     {
-      "name": "One rig glove",
+      "name": "Leave-one-glove-out (registered 3D layout + stats)",
+      "geometryAcc10mm": 0.743,
+      "touchhubAcc10mm": 0.728,
       "geometryFalseActivation": 0.534,
-      "touchhubFalseActivation": 0.087
+      "touchhubFalseActivation": 0.087,
+      "geometryReadingError": 1.54,
+      "touchhubReadingError": 0.67
+    },
+    {
+      "name": "Leave-one-glove-out (raw vendor CAD layout + stats)",
+      "geometryAcc10mm": 0.671,
+      "touchhubAcc10mm": 0.673,
+      "geometryFalseActivation": 0.494,
+      "touchhubFalseActivation": 0.090,
+      "geometryReadingError": 1.52,
+      "touchhubReadingError": 0.72
     }
+  ],
+  "newDevices": [
+    { "name": "XHand 1 Pro", "modality": "Capacitive (robot)", "geomDrift": 14.8, "oursDrift": 13.9, "geomFA": 0.399, "oursFA": 0.081 },
+    { "name": "Sharpa W01", "modality": "Optical (robot)", "geomDrift": 14.9, "oursDrift": 10.4, "geomFA": 0.418, "oursFA": 0.058 },
+    { "name": "ModuTech", "modality": "Resistive film (glove)", "geomDrift": null, "oursDrift": null, "geomFA": 0.735, "oursFA": 0.112 },
+    { "name": "TouchScale", "modality": "Distributed (public)", "geomDrift": 29.2, "oursDrift": 13.1, "geomFA": 0.423, "oursFA": 0.095 },
+    { "name": "EgoExplorer (Wuji Glove)", "modality": "Resistive (public)", "geomDrift": 30.9, "oursDrift": 26.0, "geomFA": 0.469, "oursFA": 0.091 },
+    { "name": "HumanTouch (Matrix CAD)", "modality": "Resistive knit (public)", "geomDrift": 16.6, "oursDrift": 12.4, "geomFA": 0.396, "oursFA": 0.121 }
+  ],
+  "ablations": [
+    { "id": "geom", "name": "Geometric transport only", "acc10mm": 0.743, "fa": 0.534, "reading": 1.54 },
+    { "id": "no_rest", "name": "Without footprint restoration", "acc10mm": 0.733, "fa": 0.444, "reading": 1.37 },
+    { "id": "no_cal", "name": "Without scale calibration", "acc10mm": 0.731, "fa": 0.235, "reading": 0.68 },
+    { "id": "full", "name": "TouchHub (full)", "acc10mm": 0.731, "fa": 0.076, "reading": 0.60 }
   ]
 };

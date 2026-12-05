@@ -1,25 +1,479 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fff"><meta name="description" content="TouchHub maps human glove touch to native tactile readings of dexterous hands, without paired contacts or retraining the retargeter."><title>TouchHub: Tactile Retargeting from Human Gloves to Dexterous Hands without Retraining</title><link rel="canonical" href="https://touchhub2027.github.io/"><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="styles.css?v=slim-1"><script defer src="data.js?v=slim-1"></script><script defer src="media.js"></script><script defer src="app.js?v=slim-1"></script></head>
-<body><a class="skip" href="#main">Skip to research content</a>
-<nav class="navbar" aria-label="Project navigation"><div class="nav-inner"><a href="#main" class="home" aria-label="TouchHub home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 11 10-9 10 9-2 2-1-1v9h-5v-6h-4v6H5v-9l-1 1z"/></svg></a><details class="menu"><summary><span class="nav-label">Explore TouchHub</span><span class="burger" aria-hidden="true">☰</span></summary><div><a href="#method">Cross-sensor retargeting</a><a href="#robots">Human–robot co-training</a><a href="#experiments">Signal fidelity and transfer</a><a href="#citation">Citation</a><button id="motion" type="button" aria-pressed="false">Pause animations</button></div></details></div></nav>
-<main id="main"><section class="hero"><div class="container"><h1>TouchHub: Tactile Retargeting from Human Gloves to Dexterous Hands without Retraining</h1><p class="authors">Anonymous authors</p><p class="pub-note">A shared tactile interface for human gloves and dexterous robot hands</p>
-<video id="overview-film" class="lead-video" controls muted loop playsinline preload="metadata" poster="assets/images/touchhub-original-poster.jpg" aria-label="TouchHub original project video"><source src="assets/videos/touchhub-original.mp4" type="video/mp4"><track kind="captions" src="assets/captions/overview-v6.vtt" srclang="en" label="English"></video></div></section>
-<section id="abstract" class="section"><div class="container abstract-width"><h2>Abstract</h2><p>3D kinematic retargeting transfers human hand motion across robot embodiments, yet tactile signals remain tied to the glove that recorded them. Differences in sensing principles, taxel layouts, and surface coverage make it difficult to transfer touch from gloves to robot hands. <strong>TouchHub</strong> maps human glove readings directly to a robot hand’s native tactile channels, without paired cross-sensor contacts or retraining the retargeter. It registers sensor layouts on a shared MANO surface, restores contact footprints with a self-supervised local transformer, and calibrates response scales. Given a new sensor’s 3D layout and unlabeled touch recordings, the frozen model recovers compact contacts and suppresses activation away from the contact region. The resulting human demonstrations improve closed-loop manipulation even with limited robot data.</p></div></section>
-<section class="section" id="method"><div class="container"><h2>Cross-Sensor Tactile Retargeting</h2><h3>Taxel layouts on a shared MANO surface</h3><p class="prose">The top row shows four tactile gloves and five robot-hand configurations. The bottom row places each sensor’s taxels on the same hand surface, so their coverage and sensing technologies can be compared directly.</p><figure class="layout-plate" id="hardware-layouts"><a href="assets/images/taxel-layouts.png" target="_blank" rel="noopener" aria-label="Open full-size taxel layout figure"><img src="assets/images/taxel-layouts.png" width="2127" height="615" loading="lazy" alt="Real devices and their MANO layouts: Matrix, Crocket, Juqiao, ModuTech, Wuji 2, XHand 1 Pro, Sharpa W01, Revo3 MT, and Revo3 Hybrid."></a></figure>
-<h3>From glove readings to native robot taxels</h3><figure class="interface-animation clean-interface" id="retarget-overview"><img src="assets/images/figure1a-reveal.gif" data-animation="assets/images/figure1a-reveal.gif" data-still="assets/images/overview.png" width="1800" height="605" alt="Animated overview: tactile gloves map through a shared 3D hand surface to dexterous robot hands, with arrows revealed from left to right" loading="lazy"></figure><h3>Retargeting a fingertip press</h3><p class="prose">A press recorded on Matrix is retargeted to Crocket. <strong>Geometric transport</strong> locates the contact but spreads its footprint. <strong>Footprint restoration</strong> concentrates that response; <strong>monotone scale calibration</strong> adjusts its intensity to the target sensor. The fourth fingertip shows the measured Crocket response for comparison.</p><figure class="finger-demo" id="fingertip-retarget"><video muted loop playsinline preload="none" width="1536" height="528" poster="assets/images/four-fingertips-retarget.jpg" aria-label="Matrix to Crocket — glove reading, transported, TouchHub, and measured contact. The three module annotations stay visible at the end."><source src="assets/videos/four-fingertips-retarget.mp4" type="video/mp4"></video></figure>
-<h3>Cross-sensor contact examples</h3><p class="prose">TouchHub separates <strong>where contact occurs</strong> from <strong>how a sensor responds</strong>. Compare an input press, the measurement from the target sensor, and TouchHub’s reconstruction. The insets magnify the contact; the bars measure centroid error and off-region activation.</p>
-<div class="choices" role="group" aria-label="Contact example"><button data-case="palm" aria-pressed="true">Palm press</button><button data-case="thumb" aria-pressed="false">Thumb border</button></div><div class="triptych gray-panel" id="contact-examples"></div><details class="extra"><summary>Compare with geometric transport, thresholding, and DFM</summary><div id="baseline-examples" class="triptych gray-panel"></div></details>
-<h3>Surface transport, restoration, and calibration</h3><p class="prose">Geometry projects the source readings onto the target layout. A local transformer restores the contact footprint from within-sensor round-trip supervision, while a monotone calibrator uses unlabeled statistics to match response scales.</p><figure class="method-animation"><img src="assets/images/method-overview.gif" data-animation="assets/images/method-overview.gif" data-still="assets/presentation/posters/image14_21a927a8.jpg" width="1920" height="960" alt="Animated TouchHub pipeline: surface transport, footprint restoration, and monotone scale calibration" loading="lazy"></figure>
-</div></section>
-<section class="section" id="robots"><div class="container"><h2>Human–Robot Co-training</h2><p class="prose">Can a robot policy benefit from touch recorded on a human hand? Choose a task and a robot hand to compare <strong>TouchHub</strong>, Human Touch Masked, Robot Only, Human Only, Touch Thresholding, and the FTP-1-style Zone Encoder. Each panel shows a recorded rollout; its bar gives the aggregate task success rate.</p>
-<div class="task-tabs" role="tablist" aria-label="Manipulation task"><button role="tab" id="tab-bulb" aria-controls="robot-panel" aria-selected="true" data-task="bulb">Light bulb screwing</button><button role="tab" id="tab-cup" aria-controls="robot-panel" aria-selected="false" tabindex="-1" data-task="cup">Paper cup separation</button><button role="tab" id="tab-wipe" aria-controls="robot-panel" aria-selected="false" tabindex="-1" data-task="wipe">Whiteboard wiping</button></div>
-<div class="platforms" role="group" aria-label="Robot platform"><button data-hand="sharpa" aria-pressed="true">Sharpa W01</button><button data-hand="xhand" aria-pressed="false">XHand 1 Pro</button></div><p class="speed-note" id="robot-caption" aria-live="polite"></p><div role="tabpanel" id="robot-panel" aria-labelledby="tab-bulb"><div class="triptych" id="robot-clips"></div></div><div class="sync"><button id="robot-toggle" type="button">Play together</button><button id="robot-replay" type="button">Restart together</button></div><p class="caption">Clips show successful TouchHub trials and, where available, failures of the comparison methods. Bars report success rates across all trials in Table 3.</p>
-<p class="prose">On Sharpa, bulb screwing improves from <strong>40% to 93%</strong> relative to robot-only training. On XHand, cup separation reaches <strong>100%</strong>, compared with 50% for robot-only and 55% with human touch masked.</p></div></section>
-<section class="section light" id="experiments"><div class="container"><h2>Cross-Sensor Fidelity and Transfer</h2><p class="prose">Across 12 transfer directions, TouchHub reduces log-reading error to <strong>0.60</strong>, about 30% below OpenTac-style (0.86). With both Matrix skins held out, false activation falls from 0.568 with geometric transport to <strong>0.062</strong> with TouchHub, an 89% reduction.</p><div class="two fidelity-pair"><figure><h4>Log-reading error ↓</h4><div id="fidelity-reading"></div></figure><figure><h4>False activation ↓</h4><div id="fidelity-fa"></div></figure></div>
-<div id="transfer-results"><h3>Held-out skins and new devices</h3><p class="prose">With the model frozen, a held-out skin needs only its 3D layout and unlabeled recordings. The bars compare geometric transport alone with TouchHub on false activation. The same procedure brings in five further devices without retraining: XHand 1 Pro, Sharpa W01, the TouchScale glove, the Wuji Glove, and the Matrix CAD layout.</p><figure class="heldout-single"><div id="rig-chart"></div></figure></div></div></section>
-<section class="section" id="citation"><div class="container"><h2>BibTeX</h2><p class="caption">Project website citation</p><pre><code>@misc{touchhub_project,
-  title = {TouchHub: Tactile Retargeting from Human Gloves to Dexterous Hands without Retraining},
-  howpublished = {Project website},
-  url = {https://touchhub2027.github.io/}
-}</code></pre></div></section></main>
-</body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fff">
+  <meta name="description" content="TouchHub maps human glove touch to native tactile readings of dexterous hands, without paired contacts or retraining the retargeter.">
+  <title>TouchHub: Tactile Retargeting from Human Gloves to Dexterous Hands without Retraining</title>
+  <link rel="canonical" href="https://touchhub2027.github.io/">
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=slim-2">
+  <script defer src="data.js?v=slim-2"></script>
+  <script defer src="media.js?v=slim-2"></script>
+  <script defer src="app.js?v=slim-2"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to research content</a>
+<nav class="navbar" aria-label="Project navigation">
+  <div class="nav-links">
+    <a href="#main" class="home" aria-label="TouchHub home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 11 10-9 10 9-2 2-1-1v9h-5v-6h-4v6H5v-9l-1 1z"/></svg></a>
+    <a href="#method">Cross-sensor retargeting</a>
+    <a href="#robots">Human–robot co-training</a>
+    <a href="#experiments">Fidelity &amp; transfer</a>
+    <button id="motion" class="motion-btn" type="button" aria-pressed="false">Pause animations</button>
+  </div>
+</nav>
+
+<main id="main">
+  <section class="hero">
+    <div class="container">
+      <h1>TouchHub: Tactile Retargeting from Human Gloves to Dexterous Hands without Retraining</h1>
+      <p class="authors">Anonymous authors</p>
+      <p class="pub-note">A shared tactile interface for human gloves and dexterous robot hands</p>
+      <video id="overview-film" class="lead-video" controls muted loop playsinline preload="metadata" poster="assets/images/touchhub-original-poster.jpg" aria-label="TouchHub project overview video">
+        <source src="assets/videos/touchhub-original.mp4" type="video/mp4">
+        <track kind="captions" src="assets/captions/overview-v6.vtt" srclang="en" label="English">
+      </video>
+    </div>
+  </section>
+
+  <section id="abstract" class="section">
+    <div class="container abstract-width">
+      <h2>Abstract</h2>
+      <p>3D kinematic retargeting transfers human hand motion across robot embodiments, yet tactile signals remain tied to the glove that recorded them. Differences in sensing principles, taxel layouts, and surface coverage make it difficult to transfer touch from gloves to robot hands. <strong>TouchHub</strong> maps human glove readings directly to a robot hand’s native tactile channels, without paired cross-sensor contacts or retraining the retargeter. It registers sensor layouts on a shared MANO surface, restores contact footprints with a self-supervised local transformer, and calibrates response scales. Given a new sensor’s 3D layout and unlabeled touch recordings, the frozen model recovers compact contacts and suppresses activation away from the contact region. The resulting human demonstrations improve closed-loop manipulation even with limited robot data.</p>
+    </div>
+  </section>
+
+  <section class="section" id="method">
+    <div class="container">
+      <h2>Cross-Sensor Tactile Retargeting</h2>
+
+      <h3>Taxel layouts on a shared MANO surface</h3>
+      <p class="prose">The top row shows four human tactile gloves alongside five dexterous robot-hand configurations—Wuji 2 clad in a Matrix resistive sleeve and four hands with integrated capacitive, optical, or hybrid skins. Registering every taxel layout onto a shared 3D MANO surface aligns surface coverage and sensing modalities in a common coordinate frame.</p>
+      <figure class="layout-plate" id="hardware-layouts">
+        <a href="assets/images/taxel-layouts.png" target="_blank" rel="noopener" aria-label="Open full-size taxel layout figure">
+          <img src="assets/images/taxel-layouts.png" width="2127" height="615" loading="lazy" alt="Real devices and their MANO layouts: Matrix, Crocket, Juqiao, ModuTech, Wuji 2 (Matrix sleeve), XHand 1 Pro, Sharpa W01, Revo3 MT, and Revo3 Hybrid.">
+        </a>
+      </figure>
+
+      <h3>From glove readings to native robot taxels</h3>
+      <figure class="interface-animation clean-interface" id="retarget-overview">
+        <img src="assets/images/figure1a-reveal.gif" data-animation="assets/images/figure1a-reveal.gif" data-still="assets/images/overview.png" width="1800" height="605" alt="Animated overview: tactile gloves map through a shared 3D hand surface to dexterous robot hands" loading="lazy">
+      </figure>
+
+      <h3>Retargeting a fingertip press</h3>
+      <p class="prose">A fingertip press recorded on Matrix is retargeted to Crocket. <strong>Geometric transport</strong> locates the contact region while diffusing its footprint across neighboring taxels. <strong>Footprint restoration</strong> concentrates that response, and <strong>monotone scale calibration</strong> matches its intensity to the target sensor, closely tracking the measured Crocket readout on the fourth fingertip.</p>
+      <figure class="finger-demo" id="fingertip-retarget">
+        <video controls muted loop playsinline preload="metadata" width="1536" height="528" poster="assets/images/four-fingertips-retarget.jpg" aria-label="Matrix to Crocket fingertip retargeting: glove reading, geometric transport, TouchHub, and measured target contact">
+          <source src="assets/videos/four-fingertips-retarget.mp4" type="video/mp4">
+        </video>
+      </figure>
+
+      <h3>Cross-sensor contact examples</h3>
+      <p class="prose">TouchHub decouples <strong>where contact occurs</strong> from <strong>how each sensor responds</strong>. Select a cross-sensor press to compare the source glove input, the measured target reference, <strong>TouchHub</strong>, and three baselines side by side.</p>
+      <div class="choices" role="group" aria-label="Contact example">
+        <button data-case="palm" aria-pressed="true">Palm press (Matrix → Juqiao)</button>
+        <button data-case="thumb" aria-pressed="false">Thumb border (Juqiao → Matrix)</button>
+      </div>
+      <div class="contact-stack" id="contact-stack">
+        <div class="triptych gray-panel" id="contact-examples"></div>
+        <div class="triptych gray-panel" id="baseline-examples"></div>
+      </div>
+      <div class="contact-legend" aria-label="Contact visualization legend">
+        <img src="assets/presentation/originals/image36.png" width="800" height="80" alt="Contact intensity colorbar from under 2 percent to peak">
+        <span class="legend-item"><span class="swatch swatch-centroid" aria-hidden="true"></span><span>Left axis (0–10): <strong>Centroid error (mm) ↓</strong></span></span>
+        <span class="legend-item"><span class="swatch swatch-offregion" aria-hidden="true"></span><span>Right axis (0–20): <strong>Off-region taxels ↓</strong></span></span>
+      </div>
+
+      <h3>Surface transport, restoration, and calibration</h3>
+      <p class="prose">Surface geometry projects source readings onto the target 3D layout. A self-supervised local transformer restores compact contact footprints via within-sensor round-trip reconstruction, while a monotone calibrator aligns sensor intensity scales from unlabeled touch statistics.</p>
+      <figure class="method-animation">
+        <img src="assets/images/method-overview.gif" data-animation="assets/images/method-overview.gif" data-still="assets/presentation/posters/image14_21a927a8.jpg" width="1920" height="960" alt="TouchHub pipeline: surface transport, footprint restoration, monotone scale calibration, and unseen target onboarding" loading="lazy">
+        <figcaption class="caption">Blue ❄ indicates frozen self-supervised restoration weights; brown ✳ indicates zero-gradient scale calibration from unlabeled recordings; panel (d) shows zero-shot onboarding of an unseen target hand.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" id="robots">
+    <div class="container">
+      <h2>Human–Robot Co-training</h2>
+      <p class="prose">Retargeting human glove demonstrations into native robot tactile channels substantially improves closed-loop manipulation. Choose a task and a robot hand to compare <strong>TouchHub</strong> against Human Touch Masked, Robot Only, Human Only, Touch Thresholding, and the FTP-1-style Zone Encoder.</p>
+
+      <div class="task-tabs" role="tablist" aria-label="Manipulation task">
+        <button role="tab" id="tab-bulb" aria-controls="robot-panel" aria-selected="true" data-task="bulb">Light bulb screwing</button>
+        <button role="tab" id="tab-cup" aria-controls="robot-panel" aria-selected="false" tabindex="-1" data-task="cup">Paper cup separation</button>
+        <button role="tab" id="tab-wipe" aria-controls="robot-panel" aria-selected="false" tabindex="-1" data-task="wipe">Whiteboard wiping</button>
+      </div>
+      <div class="platforms" role="group" aria-label="Robot platform">
+        <button data-hand="xhand" aria-pressed="true">XHand 1 Pro</button>
+        <button data-hand="sharpa" aria-pressed="false">Sharpa W01</button>
+      </div>
+      <p class="speed-note" id="robot-caption" aria-live="polite"></p>
+      <div role="tabpanel" id="robot-panel" aria-labelledby="tab-bulb">
+        <div class="triptych" id="robot-clips"></div>
+      </div>
+      <div class="sync">
+        <button id="robot-toggle" type="button">Play together</button>
+        <button id="robot-replay" type="button">Restart together</button>
+      </div>
+      <p class="caption">Each card pairs a recorded policy rollout (playback speed multiplier noted below the clip) with the method’s closed-loop success rate across all evaluation trials.</p>
+
+      <h3>Closed-loop manipulation success rates</h3>
+      <p class="prose">Across all six task–hand combinations, <strong>TouchHub achieves 93.3% mean success</strong>—outperforming the strongest baseline (FTP-1-style zone encoder, 62.3%) by 31 percentage points. On XHand 1 Pro, TouchHub leads every task (90%, 100%, and 90%); on Sharpa W01, bulb screwing rises from 40% (robot-only) to 93% while maintaining 90%–97% success on cup separation and whiteboard wiping.</p>
+      <div class="table-card table-scroll">
+        <table class="data-table" aria-label="Closed-loop manipulation success rates in percent">
+          <thead>
+            <tr>
+              <th rowspan="2">Method</th>
+              <th colspan="3" class="group-col">XHand 1 Pro (%) ↑</th>
+              <th colspan="3" class="group-col">Sharpa W01 (%) ↑</th>
+              <th rowspan="2" class="mean-col">Mean (%) ↑</th>
+            </tr>
+            <tr class="subhead">
+              <th>Bulb (79)</th>
+              <th>Cup (82)</th>
+              <th>Wipe (84)</th>
+              <th>Bulb (60)</th>
+              <th>Cup (44)</th>
+              <th>Wipe (62)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Robot only</td>
+              <td>60<span class="ci">[31–83]</span></td>
+              <td>50<span class="ci">[30–70]</span></td>
+              <td>55<span class="ci">[34–74]</span></td>
+              <td>40<span class="ci">[25–58]</span></td>
+              <td>0<span class="ci">[0–11]</span></td>
+              <td><strong>100</strong><span class="ci">[89–100]</span></td>
+              <td class="mean-col">50.8</td>
+            </tr>
+            <tr>
+              <td>Human only</td>
+              <td>30<span class="ci">[11–60]</span></td>
+              <td>35<span class="ci">[18–57]</span></td>
+              <td>25<span class="ci">[11–47]</span></td>
+              <td>30<span class="ci">[17–48]</span></td>
+              <td>0<span class="ci">[0–11]</span></td>
+              <td>0<span class="ci">[0–11]</span></td>
+              <td class="mean-col">20.0</td>
+            </tr>
+            <tr>
+              <td>Human touch masked</td>
+              <td>60<span class="ci">[31–83]</span></td>
+              <td>55<span class="ci">[34–74]</span></td>
+              <td>55<span class="ci">[34–74]</span></td>
+              <td>50<span class="ci">[33–67]</span></td>
+              <td>60<span class="ci">[42–75]</span></td>
+              <td>87<span class="ci">[70–95]</span></td>
+              <td class="mean-col">61.2</td>
+            </tr>
+            <tr>
+              <td>Touch thresholding</td>
+              <td>30<span class="ci">[11–60]</span></td>
+              <td>35<span class="ci">[18–57]</span></td>
+              <td>40<span class="ci">[22–61]</span></td>
+              <td>47<span class="ci">[30–64]</span></td>
+              <td><strong>100</strong><span class="ci">[89–100]</span></td>
+              <td>50<span class="ci">[33–67]</span></td>
+              <td class="mean-col">50.3</td>
+            </tr>
+            <tr>
+              <td>FTP-1-style zone encoder</td>
+              <td>70<span class="ci">[40–89]</span></td>
+              <td>60<span class="ci">[39–78]</span></td>
+              <td>60<span class="ci">[39–78]</span></td>
+              <td>47<span class="ci">[30–64]</span></td>
+              <td>57<span class="ci">[39–73]</span></td>
+              <td>80<span class="ci">[63–90]</span></td>
+              <td class="mean-col">62.3</td>
+            </tr>
+            <tr class="ours-row">
+              <td>TouchHub (Ours)</td>
+              <td><strong>90</strong><span class="ci">[60–98]</span></td>
+              <td><strong>100</strong><span class="ci">[84–100]</span></td>
+              <td><strong>90</strong><span class="ci">[70–97]</span></td>
+              <td><strong>93</strong><span class="ci">[79–98]</span></td>
+              <td>90<span class="ci">[74–97]</span></td>
+              <td>97<span class="ci">[83–99]</span></td>
+              <td class="mean-col"><strong>93.3</strong></td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="table-note">Header numbers in parentheses denote robot demonstrations per task. All co-trained policies incorporate identical human glove demonstrations (150 Juqiao episodes for light bulb screwing, 132/131 Crocket episodes for paper cup separation, and 133/132 Matrix episodes for whiteboard wiping on XHand/Sharpa). Brackets report 95% Wilson confidence intervals.</p>
+      </div>
+
+      <h3>Robot sample efficiency and few-shot glove adaptation</h3>
+      <p class="prose">Co-training with TouchHub sustains strong closed-loop performance under scarce robot data—achieving <strong>80% bulb-screwing success with only 15 robot demonstrations</strong> (+150 human demos), compared with 60% for robot-only and FTP-1-style encoders—and consistently improves few-shot 5-finger contact-onset adaptation across three unseen target gloves.</p>
+      <div class="scaling-block">
+        <div class="scaling-grid">
+          <figure>
+            <h4>(a) XHand 1 Pro bulb success vs. robot demonstrations</h4>
+            <img src="assets/presentation/overrides/slide-13/posters/slide13_left_grouped-web.jpg" width="1280" height="760" loading="lazy" alt="XHand bulb screwing success rate across 15, 40, and 79 robot demonstrations: TouchHub reaches 80%, 80%, and 90%.">
+          </figure>
+          <figure>
+            <h4>(b) Few-shot contact-onset accuracy across 3 unseen gloves</h4>
+            <img src="assets/presentation/overrides/slide-13/posters/slide13_right_grouped-web.jpg" width="1280" height="760" loading="lazy" alt="Five-finger contact-onset accuracy across K = 5, 10, and 20 labeled target episodes per glove: TouchHub reaches 38.6%, 43.1%, and 48.1%.">
+          </figure>
+        </div>
+        <img class="scaling-legend" src="assets/presentation/originals/image50.png" width="1600" height="170" loading="lazy" alt="Curve legend: TouchHub, FTP-1-style zone encoder, Threshold, Human touch masked, Robot Only, Target Glove Only">
+      </div>
+    </div>
+  </section>
+
+  <section class="section light" id="experiments">
+    <div class="container">
+      <h2>Cross-Sensor Fidelity and Zero-Shot Transfer</h2>
+
+      <h3>Cross-sensor signal fidelity</h3>
+      <p class="prose">Evaluated across 12 cross-sensor transfer directions and three random seeds on shared MANO layouts, TouchHub preserves contact localization close to the same-skin split-half reference (0.731 vs. 0.775 at 10 mm) while reducing false activation by 86% relative to geometric transport (0.534 to <strong>0.076</strong>) and lowering log-reading error to <strong>0.60</strong>—30% below OpenTac-style (0.86).</p>
+      <div class="table-card narrow table-scroll">
+        <table class="data-table" aria-label="Cross-sensor contact localization and reading fidelity across 12 transfer directions">
+          <thead>
+            <tr>
+              <th>Method</th>
+              <th>10 mm Acc. ↑</th>
+              <th>Two-Finger Acc. ↑</th>
+              <th>False Activation ↓</th>
+              <th>Log-Reading Error ↓</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="ref-row">
+              <td>Same-skin split-half reference</td>
+              <td>0.775</td>
+              <td>0.438</td>
+              <td>—</td>
+              <td>0.17</td>
+            </tr>
+            <tr>
+              <td>Geometric transport (no learned weights)</td>
+              <td><strong>0.743</strong></td>
+              <td><strong>0.388</strong></td>
+              <td>0.534</td>
+              <td>1.54</td>
+            </tr>
+            <tr>
+              <td>FACT-style (per-finger pooling)</td>
+              <td>0.173</td>
+              <td>0.046</td>
+              <td>0.546</td>
+              <td>1.42</td>
+            </tr>
+            <tr>
+              <td>OpenTac-style (area overlap)</td>
+              <td>0.620</td>
+              <td>0.288</td>
+              <td>0.082</td>
+              <td>0.86</td>
+            </tr>
+            <tr>
+              <td>Transport + DFM</td>
+              <td>0.074</td>
+              <td>0.122</td>
+              <td>0.678</td>
+              <td>2.83</td>
+            </tr>
+            <tr>
+              <td>Transport + CycleGAN</td>
+              <td>0.215</td>
+              <td>0.096</td>
+              <td>0.420</td>
+              <td>1.60</td>
+            </tr>
+            <tr>
+              <td>Transport + threshold (0.05 + linear gain)</td>
+              <td>0.679</td>
+              <td>0.282</td>
+              <td>0.102</td>
+              <td>0.93</td>
+            </tr>
+            <tr class="ours-row">
+              <td>TouchHub (Ours)</td>
+              <td>0.731</td>
+              <td>0.377</td>
+              <td><strong>0.076</strong></td>
+              <td><strong>0.60</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div id="transfer-results">
+        <h3>Zero-shot onboarding of held-out skins and unseen devices</h3>
+        <p class="prose">A frozen TouchHub onboards previously unseen gloves and robot hands using only their 3D taxel layouts and unlabeled touch statistics, with zero gradient updates. Excluding both Matrix knit skins from training cuts false activation by 89% (0.568 to <strong>0.062</strong>) and log-reading error by 67% (2.10 to <strong>0.69</strong>); the same frozen model generalizes directly to six external robot hands, gloves, and public touch datasets.</p>
+
+        <div class="table-card narrow table-scroll">
+          <table class="data-table" aria-label="Zero-shot transfer on held-out rig skins">
+            <thead>
+              <tr>
+                <th rowspan="2">Held-out rig evaluation (3 seeds)</th>
+                <th colspan="2" class="group-col">10 mm Acc. ↑</th>
+                <th colspan="2" class="group-col">False Activation ↓</th>
+                <th colspan="2" class="group-col">Log-Reading Error ↓</th>
+              </tr>
+              <tr class="subhead">
+                <th>Geom.</th>
+                <th>TouchHub</th>
+                <th>Geom.</th>
+                <th>TouchHub</th>
+                <th>Geom.</th>
+                <th>TouchHub</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Both Matrix knit skins excluded (human + Wuji 2)</td>
+                <td><strong>0.745</strong></td>
+                <td>0.729</td>
+                <td>0.568</td>
+                <td><strong>0.062</strong></td>
+                <td>2.10</td>
+                <td><strong>0.69</strong></td>
+              </tr>
+              <tr>
+                <td>Leave-one-glove-out (registered 3D layout + stats)</td>
+                <td><strong>0.743</strong></td>
+                <td>0.728</td>
+                <td>0.534</td>
+                <td><strong>0.087</strong></td>
+                <td>1.54</td>
+                <td><strong>0.67</strong></td>
+              </tr>
+              <tr>
+                <td>Leave-one-glove-out (raw vendor CAD layout + stats)</td>
+                <td>0.671</td>
+                <td><strong>0.673</strong></td>
+                <td>0.494</td>
+                <td><strong>0.090</strong></td>
+                <td>1.52</td>
+                <td><strong>0.72</strong></td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="table-note">Each held-out skin is evaluated as both unseen source and unseen target without finetuning.</p>
+        </div>
+
+        <div class="table-card narrow table-scroll">
+          <table class="data-table" aria-label="Zero-shot onboarding of unseen robot hands and public glove datasets">
+            <thead>
+              <tr>
+                <th rowspan="2">Unseen hardware / public dataset</th>
+                <th rowspan="2" class="modality-col">Modality &amp; role</th>
+                <th colspan="2" class="group-col">3D Drift (mm) ↓</th>
+                <th colspan="2" class="group-col">False Activation ↓</th>
+              </tr>
+              <tr class="subhead">
+                <th>Geom.</th>
+                <th>TouchHub</th>
+                <th>Geom.</th>
+                <th>TouchHub</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>XHand 1 Pro</td>
+                <td class="modality-col">Capacitive · Robot hand</td>
+                <td>14.8</td>
+                <td><strong>13.9</strong></td>
+                <td>0.399</td>
+                <td><strong>0.081</strong></td>
+              </tr>
+              <tr>
+                <td>Sharpa W01</td>
+                <td class="modality-col">Optical · Robot hand</td>
+                <td>14.9</td>
+                <td><strong>10.4</strong></td>
+                <td>0.418</td>
+                <td><strong>0.058</strong></td>
+              </tr>
+              <tr>
+                <td>ModuTech</td>
+                <td class="modality-col">Resistive film · Human glove</td>
+                <td>—</td>
+                <td>—</td>
+                <td>0.735</td>
+                <td><strong>0.112</strong></td>
+              </tr>
+              <tr>
+                <td>TouchScale</td>
+                <td class="modality-col">Distributed · Public corpus</td>
+                <td>29.2</td>
+                <td><strong>13.1</strong></td>
+                <td>0.423</td>
+                <td><strong>0.095</strong></td>
+              </tr>
+              <tr>
+                <td>EgoExplorer (Wuji Glove)</td>
+                <td class="modality-col">Resistive · Public corpus</td>
+                <td>30.9</td>
+                <td><strong>26.0</strong></td>
+                <td>0.469</td>
+                <td><strong>0.091</strong></td>
+              </tr>
+              <tr>
+                <td>HumanTouch (Matrix CAD)</td>
+                <td class="modality-col">Resistive knit · Public corpus</td>
+                <td>16.6</td>
+                <td><strong>12.4</strong></td>
+                <td>0.396</td>
+                <td><strong>0.121</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <h3>Core mechanism ablations</h3>
+      <p class="prose">Removing either learned stage degrades cross-sensor reconstruction across the 12 transfer directions: monotone scale calibration suppresses background gain, and self-supervised footprint restoration concentrates diffused geometric projections to achieve both low false activation (<strong>0.076</strong>) and low log-reading error (<strong>0.60</strong>).</p>
+      <div class="table-card narrow table-scroll">
+        <table class="data-table" aria-label="Core mechanism ablations across 12 transfer directions">
+          <thead>
+            <tr>
+              <th>Model variant (12 directions, 3 seeds)</th>
+              <th>10 mm Acc. ↑</th>
+              <th>False Activation ↓</th>
+              <th>Log-Reading Error ↓</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Geometric transport only</td>
+              <td><strong>0.743</strong></td>
+              <td>0.534</td>
+              <td>1.54</td>
+            </tr>
+            <tr>
+              <td>Without footprint restoration</td>
+              <td>0.733</td>
+              <td>0.444</td>
+              <td>1.37</td>
+            </tr>
+            <tr>
+              <td>Without scale calibration</td>
+              <td>0.731</td>
+              <td>0.235</td>
+              <td>0.68</td>
+            </tr>
+            <tr class="ours-row">
+              <td>TouchHub (full)</td>
+              <td>0.731</td>
+              <td><strong>0.076</strong></td>
+              <td><strong>0.60</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <p>TouchHub · Anonymous project page for peer review</p>
+  </div>
+</footer>
+</body>
+</html>
